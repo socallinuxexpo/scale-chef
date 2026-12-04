@@ -119,6 +119,16 @@ template '/etc/mailman3/uwsgi.ini' do
   notifies :restart, 'service[mailmanweb]'
 end
 
+# Since python3-mysqlclient is too old for ssl_mode (when compiled
+# with mariadb), instead make a cnf file and we well mailman to
+# read it in the mailman3 settings file.
+file '/etc/mailman3/mysql-client.cnf' do
+  owner 'mailman'
+  group 'mailman'
+  mode '0640'
+  content "[client]\nssl-verify-server-cert\n"
+end
+
 template '/etc/mailman3/settings.py' do
   source 'mailman3-settings.py.erb'
   owner 'root'

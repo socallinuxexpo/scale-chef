@@ -28,7 +28,10 @@ DATABASES = {
             'ssl': {
                 'ca': '/etc/ssl/certs/rds-combined-ca-bundle.pem',
             },
-            'ssl_mode': 'VERIFY_IDENTITY',
+            # ssl_mode requires > 2.2.0
+            # 'ssl_mode': 'VERIFY_IDENTITY',
+            # but in the meantime, we can get the same effect with
+            'read_default_file': '/etc/mailman3/mysql-client.cnf',
         },
     }
 }
