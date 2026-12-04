@@ -283,12 +283,6 @@ node.default['fb_apache']['sites']['_default_:443']['_rewrites'] = rewrites
 {
   'ErrorLog' => '/var/log/httpd/ssl_error.log',
   'CustomLog' => '/var/log/httpd/ssl_access.log combined',
-  'SSLEngine' => 'on',
-  'SSLProtocol' => 'all -SSLv2 -SSLv3',
-  'SSLCipherSuite' => '"EECDH+ECDSA+AESGCM EECDH+aRSA+AESGCM ' +
-    'EECDH+ECDSA+SHA384 EECDH+ECDSA+SHA256 EECDH+aRSA+SHA384 ' +
-    'EECDH+aRSA+SHA256 EECDH EDH+aRSA !aNULL !eNULL !LOW !3DES ' +
-    '!MD5 !EXP !PSK !SRP !DSS !RC4"',
   'SSLCertificateKeyFile' => '/etc/httpd/apache.key',
   'SSLCertificateFile' => '/etc/httpd/apache.crt',
   'FilesMatch \.(cgi|shtml|phtml|php)$' => {
@@ -297,12 +291,7 @@ node.default['fb_apache']['sites']['_default_:443']['_rewrites'] = rewrites
   'Directory /usr/lib/cgi-bin' => {
     'SSLOptions' => '+StdEnvVars',
   },
-  'BrowserMatch' => [
-    '"MSIE [2-6]" nokeepalive ssl-unclean-shutdown downgrade-1.0' +
-      'force-response-1.0',
-    '"MSIE [17-9]" ssl-unclean-shutdown',
-  ],
-}.each do |key, val|
+}.merge(Scale::Apache::APACHE_TLS_OPTS).each do |key, val|
   node.default['fb_apache']['sites']['_default_:443'][key] = val
 end
 
