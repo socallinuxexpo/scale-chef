@@ -5,21 +5,29 @@
 # Copyright 2016, SCALE
 #
 
+include_recipe 'fb_letsencrypt'
+
 drupal10 = (node['hostname'] == 'scale-web-centos10')
 drupal10_staging = (node['hostname'] == 'scale-web-centos10-staging')
 
 if drupal10
+  # server_name is used for redirects and must be this even though
+  # we don't respond to that.
   server_name = 'www.socallinuxexpo.org'
-  node.default['scale_apache']['ssl_hostname'] = server_name
+  real_name = 'scale-web-origin.socallinuxexpo.org'
+  server_aliases = [real_name]
   docroot = '/home/drupal/scale-drupal/web'
 elsif drupal10_staging
   server_name = 'www-staging.socallinuxexpo.org'
-  node.default['scale_apache']['ssl_hostname'] = server_name
+  server_aliases = [server_name]
   docroot = '/home/drupal/scale-drupal/web'
 else
   server_name = 'www.socallinuxexpo.org'
+  server_aliases = [server_name]
   docroot = '/home/drupal/scale-drupal/httpdocs'
 end
+
+node.default['scale_apache']['ssl_hostname'] = server_name
 
 include_recipe 'scale_apache::common'
 include_recipe 'fb_apache'
@@ -47,18 +55,7 @@ end
 common_config = {
   'ServerName' => server_name,
   'ServerAdmin' => 'webmaster@socallinuxexpo.org',
-  'ServerAlias' => drupal10 ? [server_name] : [
-    'socallinuxexpo.org',
-    'socallinuxexpo.com',
-    'www.socallinuxexpo.com',
-    'www.socallinuxexpo.net',
-    'southerncalifornialinuxexpo.com',
-    'southerncalifornialinuxexpo.org',
-    'southerncalifornialinuxexpo.net',
-    'www.southerncalifornialinuxexpo.com',
-    'www.southerncalifornialinuxexpo.org',
-    'www.southerncalifornialinuxexpo.net',
-  ],
+  'ServerAlias' => server_aliases,
   # Not used by much, because of our http->https redirect,
   # but needed for the LetsEncrypt tokens
   'DocumentRoot' => docroot,
@@ -176,6 +173,7 @@ rewrites = {
      'conditions' => [
        '%{REQUEST_URI} !^/server-status',
        "%{HTTP_HOST} !^#{server_name} [NC]",
+       "%{HTTP_HOST} !^#{server_aliases[0]} [NC]",
        '%{HTTP_HOST} !^$',
      ],
   },
@@ -185,6 +183,7 @@ rewrites = {
       '%{HTTP_HOST} .',
       '%{REQUEST_URI} !^/server-status',
       "%{HTTP_HOST} !^#{server_name} [NC]",
+      "%{HTTP_HOST} !^#{server_aliases[0]} [NC]",
     ],
   },
   'redirect / to current site' => {
