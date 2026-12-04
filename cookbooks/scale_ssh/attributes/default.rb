@@ -24,17 +24,43 @@ default['scale_ssh'] = {
     'ChallengeResponseAuthentication' => false,
     'GSSAPIAuthentication' => false,
     'GSSAPICleanupCredentials' => false,
-    'HostKey' => %w{
-      /etc/ssh/ssh_host_ecdsa_key
-      /etc/ssh/ssh_host_ed25519_key
-      /etc/ssh/ssh_host_rsa_key
-    },
-     'PasswordAuthentication' => false,
-     'Subsystem' => 'sftp /usr/libexec/openssh/sftp-server',
-     'SyslogFacility' => 'AUTHPRIV',
-     'UseDNS' => false,
-     'UsePAM' => true,
-     'UsePrivilegeSeparation' => 'sandbox',
-     'X11Forwarding' => true,
+    'KexAlgorithms' => [
+      # preferred PQ
+      'mlkem768x25519-sha256',
+      # PQ, supported since OpenSSH 8.5 in 2021
+      'sntrup761x25519-sha512',
+      # non-PQ for even older clients
+      'curve25519-sha256',
+    ].join(','),
+    'HostKeyAlgorithms' => [
+      # PQ
+      'ssh-mldsa44-ed25519',
+      # non-PQ, fallback for now, until we know all clients are
+      # updated
+      'ssh-ed25519',
+    ].join(','),
+    'Ciphers' => [
+      'aes256-gcm@openssh.com',
+      'aes128-gcm@openssh.com',
+    ].join(','),
+    # require modern MACs - though with GCM algos, these never get
+    # negotiated, so this is really a just-in-case thing
+    'MACs' => [
+      'hmac-sha2-256-etm@openssh.com',
+      'hmac-sha2-512-etm@openssh.com',
+      'hmac-sha2-256',
+      'hmac-sha2-512',
+    ].join(','),
+    # TODO:
+    # 'PubkeyAcceptedAlgorithms' => [
+    #   'ssh-mldsa44-ed25519',
+    #   'ssh-ed25519',
+    # ].join(','),
+    'PasswordAuthentication' => false,
+    'Subsystem' => 'sftp /usr/libexec/openssh/sftp-server',
+    'SyslogFacility' => 'AUTHPRIV',
+    'UseDNS' => false,
+    'UsePAM' => true,
+    'X11Forwarding' => true,
   },
 }
