@@ -29,15 +29,13 @@ default['scale_ssh'] = {
       'mlkem768x25519-sha256',
       # PQ, supported since OpenSSH 8.5 in 2021
       'sntrup761x25519-sha512',
-      # non-PQ for even older clients
-      'curve25519-sha256',
     ].join(','),
     'HostKeyAlgorithms' => [
       # PQ
       'ssh-mldsa44-ed25519',
       # non-PQ, fallback for now, until we know all clients are
       # updated
-      'ssh-ed25519',
+      'rsa-sha2-512',
     ].join(','),
     'Ciphers' => [
       'aes256-gcm@openssh.com',
@@ -54,7 +52,7 @@ default['scale_ssh'] = {
     # TODO:
     # 'PubkeyAcceptedAlgorithms' => [
     #   'ssh-mldsa44-ed25519',
-    #   'ssh-ed25519',
+    #   'rsa-sha2-512',
     # ].join(','),
     'PasswordAuthentication' => false,
     'Subsystem' => 'sftp /usr/libexec/openssh/sftp-server',

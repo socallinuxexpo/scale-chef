@@ -14,9 +14,9 @@ module Scale
       # hardware support can choose CHACHA20.
       'SSLHonorCipherOrder' => 'off',
       'SSLCompression' => 'off',
-      # EL9's crypto-policies set OpenSSL groups without ML-KEM (EL10's
-      # include it), so set them explicitly. Requires OpenSSL >= 3.5.
-      'SSLOpenSSLConfCmd Groups' => 'X25519MLKEM768/X25519:secp256r1:secp384r1',
+      # PQ hybrid first; non-PQ TLS 1.3 clients are asked to switch to P-384;
+      # X25519/P-256 only for clients that don't support P-384.
+      'SSLOpenSSLConfCmd Groups' => 'X25519MLKEM768/secp384r1/X25519:secp256r1',
     }.freeze
   end
 end
