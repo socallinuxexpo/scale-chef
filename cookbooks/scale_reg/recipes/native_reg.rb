@@ -141,20 +141,14 @@ node.default['fb_apache']['sites']['_default_:443'] = vhost_config
 {
   'ErrorLog' => '/var/log/httpd/ssl_error.log',
   'CustomLog' => '/var/log/httpd/ssl_access.log combined',
-  'SSLEngine' => 'on',
   'SSLCertificateKeyFile' => '/etc/httpd/apache.key',
   'SSLCertificateFile' => '/etc/httpd/apache.crt',
-  'SSLProtocol' => 'all -SSLv2 -SSLv3',
   'FilesMatch "\.(cgi|shtml)$"' => {
     'SSLOptions' => '+StdEnvVars',
   },
   'Directory /var/www/cgi-bin' => {
     'SSLOptions' => '+StdEnvVars',
   },
-  'BrowserMatch "MSIE [2-6]"' =>
-    'nokeepalive ssl-unclean-shutdown downgrade-1.0 force-response-1.0',
-  # MSIE 7 and newer should be able to use keepalive
-  'BrowserMatch "MSIE [17-9]"' => 'ssl-unclean-shutdown',
-}.each do |key, val|
+}.merge(Scale::Apache::APACHE_TLS_OPTS).each do |key, val|
   node.default['fb_apache']['sites']['_default_:443'][key] = val
 end
