@@ -20,6 +20,8 @@ updates:
       # pinned to match upstream lint config (synced by line-cook)
       - dependency-name: cookstyle
       - dependency-name: rubocop
+      # pinned to the Chef major version we run
+      - dependency-name: chef
   - package-ecosystem: pip
     directory: /
     schedule:
