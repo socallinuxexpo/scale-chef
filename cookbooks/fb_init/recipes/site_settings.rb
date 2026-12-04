@@ -25,47 +25,7 @@ end
   end
 end
 
-{
-  'abuse' => 'postmaster',
-  'decode' => 'root',
-  'postmaster' => 'root',
-  'root' => 'scale-infra@lists.linuxfests.org',
-  'scale-voicemail' => 'scale-chairs',
-  'spam' => 'postmaster',
-  'MAILER-DAEMON' => 'postmaster',
-}.each do |src, dst|
-  node.default['fb_postfix']['aliases'][src] = dst
-end
-
-if kitchen? || File.exist?('/etc/postfix/skip_mailgun')
-  Chef::Log.warn('fb_init: Skipping mailgun postfix setup!')
-elsif File.exist?('/etc/sasl_passwd')
-  if node.el_min_version?(10) || node.eln?
-    map_type = 'lmdb'
-  else
-    map_type = 'hash'
-  end
-  {
-    'smtp_sasl_auth_enable' => 'yes',
-    'relayhost' => 'smtp.mailgun.org',
-    'smtp_sasl_security_options' => 'noanonymous',
-    'smtp_sasl_password_maps' => "#{map_type}:/etc/postfix/sasl_passwd",
-  }.each do |k, v|
-    node.default['fb_postfix']['main.cf'][k] = v
-  end
-
-  node.default['fb_postfix']['sasl_passwd']['smtp.mailgun.org'] =
-    File.read('/etc/sasl_passwd').chomp.split(' ')[1]
-else
-  fail 'fb_init: /etc/sasl_passwd is missing, cannot setup mailgun'
-end
-
-{
-  'mydomain' => 'localhost',
-  'smtp_tls_security_level' => 'may',
-}.each do |k, v|
-  node.default['fb_postfix']['main.cf'][k] = v
-end
+include_recipe '::postfix_settings'
 
 pkgs = %w{
   postfix-perl-scripts
