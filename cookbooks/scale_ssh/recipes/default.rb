@@ -18,6 +18,23 @@ directory '/etc/ssh/authorized_keys' do
   mode '0755'
 end
 
+# CentOS will likely backport mldsa support, so lets automatically
+# pick it up
+mldsa_ok = ::File.exist?('/usr/bin/ssh') && shell_out(
+  'ssh', '-Q', 'key'
+).stdout.split.include?('ssh-mldsa44-ed25519')
+
+if mldsa_ok
+  mldsa_path = '/etc/ssh/ssh_host_mldsa44_ed25519_key'
+  execute 'generate mldsa44-ed25519 host key' do
+    command "ssh-keygen -q -t mldsa44-ed25519 -N '' -f #{mldsa_path}"
+    creates mldsa_path
+  end
+else
+  # drop 'ssh-mldsa44-ed25519' from the list : (
+  node.default['scale_ssh']['sshd_config']['HostKeyAlgorithms'] = 'ssh-ed25519'
+end
+
 scale_ssh_keys 'setup keys'
 
 # If we're on vagrant, we need to copy the key to the new location
@@ -35,6 +52,9 @@ template '/etc/ssh/sshd_config' do
   owner 'root'
   group 'root'
   mode '0644'
+  if Dir.glob('/etc/ssh/ssh_host_*_key').any?
+    verify '/usr/sbin/sshd -t -f %{path}'
+  end
   notifies :restart, 'service[sshd]'
 end
 
