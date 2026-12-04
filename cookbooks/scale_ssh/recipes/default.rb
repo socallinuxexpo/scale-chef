@@ -32,7 +32,7 @@ if mldsa_ok
   end
 else
   # drop 'ssh-mldsa44-ed25519' from the list : (
-  node.default['scale_ssh']['sshd_config']['HostKeyAlgorithms'] = 'ssh-ed25519'
+  node.default['scale_ssh']['sshd_config']['HostKeyAlgorithms'] = 'rsa-sha2-512'
 end
 
 # ensure RSA key is at least 4K
