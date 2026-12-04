@@ -35,6 +35,22 @@ else
   node.default['scale_ssh']['sshd_config']['HostKeyAlgorithms'] = 'ssh-ed25519'
 end
 
+# ensure RSA key is at least 4K
+rsa_path = '/etc/ssh/ssh_host_rsa_key'
+execute 'SSH: ensure RSA host key is 4k+' do
+  only_if do
+    s = Mixlib::ShellOut.new("ssh-keygen -lf #{rsa_path}.pub")
+    s.run_command
+    size = s.stdout.split.first.to_i
+    size < 4096
+  end
+  command "
+    rm -f #{rsa_path} #{rsa_path}.pub
+    ssh-keygen -q -t rsa -b 4096 -N '' -f #{rsa_path}
+  "
+  notifies :restart, 'service[sshd]'
+end
+
 scale_ssh_keys 'setup keys'
 
 # If we're on vagrant, we need to copy the key to the new location
