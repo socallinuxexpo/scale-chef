@@ -1,6 +1,6 @@
 source 'https://rubygems.org'
 
-gem 'chef', '~> 18'
+gem 'chef', '~> 19'
 gem 'cookstyle', '= 7.32.8'
 gem 'rubocop', '= 1.25.1'
 
