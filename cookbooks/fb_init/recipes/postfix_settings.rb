@@ -31,6 +31,9 @@ elsif File.exist?('/etc/sasl_passwd')
     # don't send the mailgun password over plain-text
     'smtp_tls_security_level' => 'secure',
     'smtp_tls_CAfile' => '/etc/pki/tls/certs/ca-bundle.crt',
+    # TLS to mailgun is mandatory, so we can require our strong list
+    # (tls_high_cipherlist, set below) for TLS 1.2
+    'smtp_tls_mandatory_ciphers' => 'high',
   }.each do |k, v|
     node.default['fb_postfix']['main.cf'][k] = v
   end
@@ -74,12 +77,24 @@ if postfix_version >= Gem::Version.new('3.11')
   # 3.11's default (?X25519MLKEM768:DEFAULT) already offers ML-KEM
   # without sending its large key share first; nothing to do.
 elsif postfix_pq
-  # 3.10: list ML-KEM first for inbound, and X25519 first for outbound
-  # (some receiving servers choke on the large ML-KEM key share).
+  # 3.10: list ML-KEM first for inbound. For outbound, some receiving
+  # servers choke on the large ML-KEM key share, so lead with a classical
+  # one - but make it P-384, the only classical group still considered
+  # safe (256-bit curves like X25519 and P-256 are suspect). Servers that
+  # want ML-KEM can still ask for it.
+  #
+  # X25519 and P-256 stay in both lists as a last resort: SMTP TLS is
+  # opportunistic, and a weak group beats falling back to plaintext.
   node.default['fb_postfix']['main.cf']['tls_eecdh_auto_curves'] =
-    'X25519MLKEM768 X25519 prime256v1 secp384r1'
+    'X25519MLKEM768 secp384r1 X25519 prime256v1'
   node.default['fb_postfix']['master.cf']['smtp']['unix']['command'] =
     'smtp -o { tls_eecdh_auto_curves = ' +
-    'X25519 X25519MLKEM768 prime256v1 secp384r1 }'
+    'secp384r1 X25519MLKEM768 X25519 prime256v1 }'
+else
+  # Older Postfix (EL9: 3.5, EL10: 3.8) can't do ML-KEM at all, and its
+  # built-in default puts X25519 first. Prefer P-384, the only classical
+  # group still considered safe, falling back to the 256-bit curves
+  # rather than plaintext.
+  node.default['fb_postfix']['main.cf']['tls_eecdh_auto_curves'] =
+    'secp384r1 X25519 prime256v1'
 end
-# older: leave the defaults; no ML-KEM until Postfix is upgraded
