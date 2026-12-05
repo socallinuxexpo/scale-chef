@@ -26,6 +26,7 @@ end
 end
 
 include_recipe '::postfix_settings'
+include_recipe '::crypto_policies'
 
 pkgs = %w{
   postfix-perl-scripts
