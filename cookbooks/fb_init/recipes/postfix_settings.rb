@@ -46,11 +46,14 @@ end
 
 {
   'mydomain' => 'localhost',
-  # for smtp, where encryption is 'may'
-  'smtpd_tls_protocols' => '>=TLSv1.2',
+  # for smtp, where encryption is 'may' - lists' postfix doesn't support this
+  # syntax
+  #'smtpd_tls_protocols' => '>=TLSv1.2',
+  'smtpd_tls_protocols' => '!SSLv2, !SSLv3, !TLSv1, !TLSv1.1',
   # for places where encryption is "must" (things like submission,
   # though as of now we have no such services)
-  'smtpd_tls_mandatory_protocols' => '>=TLSv1.2',
+  #'smtpd_tls_mandatory_protocols' => '>=TLSv1.2',
+  'smtpd_tls_mandatory_protocols' => '!SSLv2, !SSLv3, !TLSv1, !TLSv1.1',
   'tls_high_cipherlist' => Scale::Helpers::TLS12_CIPHERS,
   # Set to high ciphers only for mandatory-encryption, otherwise
   # people may fallback to unencrypted
