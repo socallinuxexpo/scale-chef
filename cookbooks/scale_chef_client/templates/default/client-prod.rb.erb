@@ -4,6 +4,9 @@ cookbook_path [
 <% end %>
 ]
 role_path '<%= node['scale_chef_client']['role_dir'] %>'
+<% unless node['scale_chef_client']['data_bag_dir'].empty? %>
+data_bag_path '<%= node['scale_chef_client']['data_bag_dir'] %>'
+<% end %>
 ohai.optional_plugins ||= []
 ohai.optional_plugins += [:shard, :Passwd]
 ohai.critical_plugins += [:Passwd]

@@ -21,6 +21,7 @@ version '0.0.1'
   fb_motd
   fb_postfix
   fb_securetty
+  fb_ssh
   fb_sudo
   fb_swap
   fb_sysctl
@@ -30,7 +31,6 @@ version '0.0.1'
   scale_chef_client
   scale_datadog
   scale_selinux
-  scale_ssh
   scale_users
   scale_yum
 }.each do |cb|
