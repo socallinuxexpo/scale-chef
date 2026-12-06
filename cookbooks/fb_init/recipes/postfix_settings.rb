@@ -58,6 +58,7 @@ end
   # Set to high ciphers only for mandatory-encryption, otherwise
   # people may fallback to unencrypted
   'smtpd_tls_mandatory_ciphers' => 'high',
+  'smtpd_tls_received_header' => 'yes',
 }.each do |k, v|
   node.default['fb_postfix']['main.cf'][k] = v
 end
