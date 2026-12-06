@@ -56,6 +56,7 @@ platforms:
 
 provisioner:
   name: dokken
+  data_bags_path: data_bags
   chef_log_level: <%= ENV['CHEF_LOG_LEVEL'] || 'auto' %>
 
 transport:

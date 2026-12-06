@@ -9,6 +9,7 @@ Attributes
 ----------
 * node['scale_chef_client']['cookbook_dirs']
 * node['scale_chef_client']['role_dir']
+* node['scale_chef_client']['data_bag_dir']
 
 Usage
 -----

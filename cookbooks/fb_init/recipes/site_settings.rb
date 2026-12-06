@@ -8,6 +8,8 @@ node.default['scale_chef_client']['cookbook_dirs'] = [
 ]
 node.default['scale_chef_client']['role_dir'] =
   '/var/chef/repo/roles'
+node.default['scale_chef_client']['data_bag_dir'] =
+  '/var/chef/repo/data_bags'
 
 if node.vagrant?
   node.default['fb_sudo']['users']['vagrant'] = {
@@ -27,6 +29,7 @@ end
 
 include_recipe '::postfix_settings'
 include_recipe '::crypto_policies'
+include_recipe '::ssh_settings'
 
 pkgs = %w{
   postfix-perl-scripts
