@@ -74,9 +74,16 @@ We have several DKIM keys in use to sign email.
 
 | Domain | Selector | Where | Info |
 |--------|----------|-------|------|
-| socallinuxexpo.org | gmail | Google | Used for all email sent via Google Domains. |
+| socallinuxexpo.org | gmail | Google | Used for all email sent via Google Workspace. |
+| socallinuxexpo.org | google | Google | 2048-bit key, published but not yet active (TODO: switch from gmail) |
 | socallinuxexpo.org | krs | Mailgun | Used by mailgun to sign all email sent via mailgun that uses the socallinuxexpo.org domain. Primarily used by Listmonk. |
-| lists.socallinuxexpo.org | smtp | Mailgun | Used by mailgun to sign all email sent via mailgun that uses the lists.socallinuxexpo.org domain. This is specifically for mailman. |
+| socallinuxexpo.org | mg2026 | Mailgun | New key to supersede krs |
+| socallinuxexpo.org | s955060 | SMTP2GO | Third-party sender, owner unknown (TODO: identify). Key is a CNAME to dkim.smtp2go.net, managed by SMTP2GO; also em955060 (return path) and link (click tracking) CNAMEs. |
+| lists.linuxfests.org | smtp | Mailgun | Used by mailgun to sign all email sent via mailgun that uses the lists.linuxfests.org domain. This is specifically for mailman. |
+| lists.linuxfests.org | mg2026 | Mailgun | New key to supersede `smtp` |
+| linuxfests.org | google | Google | Google Workspace for linuxfests.org |
+| linuxfests.org | mailo | Mailgun | |
+
 
 Mail can flow through several different paths:
 
@@ -85,13 +92,13 @@ Mail can flow through several different paths:
 * Email to one of our lists
     * External user's email provider -> Mailman -> Mailgun -> List subscribers
 * Email campaigns
-    * Listmonk -> List subscribers (Does this go through Mailgun? Don't think so?)
+    * Listmonk -> Mailgun -> List subscribers
 * Paypal receipts (come from `linuxfests.org`)
     * Paypal -> User
 
 ### DMARC
 
-As it stands our DMARC policy is `p=none`, but we're working towards actual
+As it stands our DMARC policy is `p=quarantine`, but we're working towards actual
 enforcement. We have SPF and DKIM setup for all domains, but active work is
 ongoing for DMARC alignment.
 
