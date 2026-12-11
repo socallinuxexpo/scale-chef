@@ -20,6 +20,9 @@ elsif node['hostname'] == 'scale-web-centos10-staging'
 end
 settings_dest = "#{base_dir}/sites/default/#{settings_dst_file}"
 
+# Test on staging first
+staging = node['hostname'] == 'scale-web-centos10-staging'
+
 package 'awscli2' do
   action :upgrade
 end
@@ -40,6 +43,18 @@ cookbook_file '/usr/local/bin/deploy_legacy_sites' do
   mode '0755'
 end
 
+# This user owns the drupal code, apache just reads it via the group
+if staging
+  user 'drupaldeploy' do
+    comment 'Deploy user'
+    system true
+    group 'apache'
+    home '/home/drupaldeploy'
+    manage_home true
+    shell '/sbin/nologin'
+  end
+end
+
 # We don't want to deploy the site on every single run,
 # but if we don't *have* the site yet, deploy it
 execute '/usr/local/bin/deploy_site' do
@@ -50,18 +65,34 @@ execute '/usr/local/bin/deploy_legacy_sites' do
   creates '/home/webroot/'
 end
 
+# Make the deploy user own the site folder. Must come after deploy_site,
+# which skips the clone if this folder already exists
+if staging
+  directory '/home/drupal/scale-drupal' do
+    owner 'drupaldeploy'
+    group 'apache'
+    mode '0755'
+  end
+end
+
 # Ensure existance of drupal directories
 %W{
   /home/drupal/scale-drupal/#{base_dir}
   /home/drupal/scale-drupal/#{base_dir}/sites
   /home/drupal/scale-drupal/#{base_dir}/sites/default
-  /home/webroot/
 }.each do |tmpdir|
   directory tmpdir do
-    owner 'root'
-    group 'root'
+    owner staging ? 'drupaldeploy' : 'root'
+    group staging ? 'apache' : 'root'
     mode '0755'
   end
+end
+
+# Legacy sites stay root-owned
+directory '/home/webroot/' do
+  owner 'root'
+  group 'root'
+  mode '0755'
 end
 
 # Ensure existance of tmp directories required by drupal
