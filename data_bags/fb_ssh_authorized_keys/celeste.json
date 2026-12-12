@@ -1,6 +1,6 @@
 {
   "id": "celeste",
   "keys": {
-    "celeste ed25519 256": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGdpglLafRmQNR6mbFJSGPXuiIoPbsTXScMaioP8gtkw"
+    "celeste rsa 4096": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDTJELKXlMotVM8xiabaix3VeIGLmco+FedltKsMzJDOS5kL+eODu8c/52aydlRBPyTLp9EOvdNxUyhKxMfhsuAltuvQiOeYXrPViV6pWHap+Gy0Br2gIRfxmssuhpYdPLwk+JkaMaOGb9rwuYGi1ZIC7N5wPEuSWI7rzGOda3a3y29b/V6HxGJXSjMKXEq+NFOEm7PdoUOCfW71E4sjDOVUzNlO2UQYUbvWQqgImCGp6SjPknxOk5H6PNVMiorFK9Iiss8TNNoOwgGlnvOH4OMODOXzPMuKylxQoYFgEycmd3TFargEc7x/oZM2hl0JzIcx71UieUmtPk0HNtzaQykjfp+a9ZB1w5zSB1O4tJMwoIOhWlDB+ZwJFEbgO7Qs47y0ao/UCgEVCR52tWqx9mwbnodPk82S2S9ATctc11j7bInXb04PFNAd1DJOUSm7nVQU0lpVUiL1dcc0fQuiNGdCT+b1LMoja45b4kCSiMp5sl+pUZMnPCnQJyXAqBh3KG95Cu0pt+t93TloP5p4Peyb/+oboo0A7AimJEaGaw7KUls/iG9oTA2/PWL3zclvGQxnrNPQqFOvezSa6yRbT5r9f9nOTG79DOSdHy8dwINaUIIXuSnCtxFOj+VFi0pnj3mwYFD48W/6H8kI9s/+vsuz7chXEbnJ3EbZou5pEmWAw== celeste-scale"
   }
 }
