@@ -15,6 +15,32 @@ node.default['fb_ssh']['ssh_config'] = {
 # fb_ssh sets this, but we never have, so keep sshd's default
 node.rm('fb_ssh', 'sshd_config', 'PermitRootLogin')
 
+# CentOS will likely backport mldsa support, so lets automatically
+# pick it up
+mldsa_ok = ::File.exist?('/usr/bin/ssh') && shell_out(
+  'ssh', '-Q', 'key'
+).stdout.split.include?('ssh-mldsa44-ed25519')
+
+key_algos = [
+  # PQ
+  'ssh-mldsa44-ed25519',
+  # non-PQ, fallback for now, until we know all clients are
+  # updated
+  'rsa-sha2-512',
+]
+
+if mldsa_ok
+  mldsa_path = '/etc/ssh/ssh_host_mldsa44_ed25519_key'
+  execute 'generate mldsa44-ed25519 host key' do
+    command "ssh-keygen -q -t mldsa44-ed25519 -N '' -f #{mldsa_path}"
+    creates mldsa_path
+    notifies :restart, 'service[ssh]'
+  end
+else
+  # drop 'ssh-mldsa44-ed25519' from the list : (
+  key_algos.shift
+end
+
 {
   'GSSAPIAuthentication' => false,
   'GSSAPICleanupCredentials' => false,
@@ -24,13 +50,7 @@ node.rm('fb_ssh', 'sshd_config', 'PermitRootLogin')
     # PQ, supported since OpenSSH 8.5 in 2021
     'sntrup761x25519-sha512',
   ].join(','),
-  'HostKeyAlgorithms' => [
-    # PQ
-    'ssh-mldsa44-ed25519',
-    # non-PQ, fallback for now, until we know all clients are
-    # updated
-    'rsa-sha2-512',
-  ].join(','),
+  'HostKeyAlgorithms' => key_algos.join(','),
   'Ciphers' => [
     'aes256-gcm@openssh.com',
     'aes128-gcm@openssh.com',
@@ -43,11 +63,8 @@ node.rm('fb_ssh', 'sshd_config', 'PermitRootLogin')
     'hmac-sha2-256',
     'hmac-sha2-512',
   ].join(','),
-  # TODO:
-  # 'PubkeyAcceptedAlgorithms' => [
-  #   'ssh-mldsa44-ed25519',
-  #   'rsa-sha2-512',
-  # ].join(','),
+  'PubkeyAcceptedAlgorithms' => key_algos.join(','),
+  'RequiredRSASize' => 4096,
   'PasswordAuthentication' => false,
   'SyslogFacility' => 'AUTHPRIV',
   'UseDNS' => false,
@@ -72,6 +89,8 @@ if mldsa_ok
 else
   # drop 'ssh-mldsa44-ed25519' from the list : (
   node.default['fb_ssh']['sshd_config']['HostKeyAlgorithms'] = 'rsa-sha2-512'
+  node.default['fb_ssh']['sshd_config']['PubkeyAcceptedAlgorithms'] =
+    'rsa-sha2-512'
 end
 
 # ensure RSA key is at least 4K
