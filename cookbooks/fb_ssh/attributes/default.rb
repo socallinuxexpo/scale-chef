@@ -22,7 +22,7 @@ sftp_path = value_for_platform_family(
 )
 
 # centos6 only supports 1...
-if node.centos6?
+if node.centos_version?(6)
   auth_keys = '.ssh/authorized_keys'
 else
   auth_keys = [
