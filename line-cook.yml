@@ -4,8 +4,8 @@ upstream_overrides:
     - fb_init
     - fb_init_sample
   pending_cookbooks:
-    - fb_ssh: 58
-    - fb_nginx: 71
+    fb_ssh: 58
+    fb_nginx: 71
 universe_upstreams:
   pd-chef-cookbooks:
     prefix: pd
