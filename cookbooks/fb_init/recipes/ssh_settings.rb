@@ -64,33 +64,13 @@ end
     'hmac-sha2-512',
   ].join(','),
   'PubkeyAcceptedAlgorithms' => key_algos.join(','),
-  'RequiredRSASize' => 4096,
+  'RequiredRSASize' => '4096',
   'PasswordAuthentication' => false,
   'SyslogFacility' => 'AUTHPRIV',
   'UseDNS' => false,
   'X11Forwarding' => true,
 }.each do |k, v|
   node.default['fb_ssh']['sshd_config'][k] = v
-end
-
-# CentOS will likely backport mldsa support, so lets automatically
-# pick it up
-mldsa_ok = ::File.exist?('/usr/bin/ssh') && shell_out(
-  'ssh', '-Q', 'key'
-).stdout.split.include?('ssh-mldsa44-ed25519')
-
-if mldsa_ok
-  mldsa_path = '/etc/ssh/ssh_host_mldsa44_ed25519_key'
-  execute 'generate mldsa44-ed25519 host key' do
-    command "ssh-keygen -q -t mldsa44-ed25519 -N '' -f #{mldsa_path}"
-    creates mldsa_path
-    notifies :restart, 'service[ssh]'
-  end
-else
-  # drop 'ssh-mldsa44-ed25519' from the list : (
-  node.default['fb_ssh']['sshd_config']['HostKeyAlgorithms'] = 'rsa-sha2-512'
-  node.default['fb_ssh']['sshd_config']['PubkeyAcceptedAlgorithms'] =
-    'rsa-sha2-512'
 end
 
 # ensure RSA key is at least 4K
