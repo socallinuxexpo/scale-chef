@@ -8,6 +8,10 @@ See also: [SOPs](SOPs.md).
 ## Table of Contents
 
 * [Broad Overview](#broad-overview)
+* [DNS](#dns)
+    * [lists.linuxfests.org](#listslinuxfestsorg)
+    * [DNSSEC](#dnssec)
+    * [SSHFP](#sshfp)
 * [Web](#web)
 * [Email](#email)
     * [DMARC](#dmarc)
@@ -34,12 +38,113 @@ possible.
 
 Our website is fronted by Fastly which does CDN and caching.
 
-Our DNS is handled by Amazon Route 53.
+Our DNS is hosted in Amazon Route 53 and managed with Terraform in
+[scale-tf](https://github.com/socallinuxexpo/scale-tf). See [DNS](#dns).
 
 Our outbound email for lists goes through Mailgun. Mailgun login is via
 our Rackspace accounts.
 
 User email is all done via our Google Domain.
+
+## DNS
+
+SCALE has six domains, which are the same site and always carry **identical
+records**:
+
+| Domain | Registrar |
+|--------|-----------|
+| socallinuxexpo.org | Domain.com (Network Solutions) |
+| socallinuxexpo.com | Squarespace |
+| socallinuxexpo.net | Squarespace |
+| southerncalifornialinuxexpo.org | Squarespace |
+| southerncalifornialinuxexpo.com | Squarespace |
+| southerncalifornialinuxexpo.net | Squarespace |
+
+All six are hosted in Route 53. Their records are defined **once**, in
+[scale-tf](https://github.com/socallinuxexpo/scale-tf)'s
+`dns_socallinuxexpo.tf`, and applied to all six, so a change made there
+applies everywhere and they can't drift apart.
+
+All changes go through a PR to scale-tf: CI posts a `terraform plan` on the
+PR, and merging to `main` applies it. Editing these zones in the AWS console
+or CLI is **blocked** by an IAM policy on the admins, so don't be surprised
+when the console refuses to save. For a genuine emergency, the scale-tf README
+describes how to lift the block temporarily. See [Changing
+DNS](SOPs.md#changing-dns).
+
+The AWS account also hosts DNS zones for other events (LinuxFests, Texas Linux
+Fest, SunSecCon, Cloud Native Days). Those aren't SCALE's and aren't managed
+by scale-tf.
+
+### lists.linuxfests.org
+
+The exception to all of the above: our mailing lists live at
+**lists.linuxfests.org**, in the linuxfests.org zone, which isn't one of
+SCALE's domains and isn't in scale-tf. Its records are the real DNS for
+Mailman and its mail flow:
+
+* `lists` A/AAAA, pointing at `scale-lists-centos9`
+* `lists` MX and SPF
+* `_dmarc.lists` DMARC
+* the Mailgun DKIM keys, `smtp._domainkey.lists` and
+  `mg2026._domainkey.lists` (see [Email](#email))
+
+These are the one place we still edit DNS **by hand**, in the Route 53
+console (the console block doesn't cover the linuxfests.org zone). Take care:
+a mistake here breaks mail delivery for every list, and there's no PR plan to
+catch it.
+
+(`lists.socallinuxexpo.org` also exists in the SCALE zones and points at the
+same host, but mail and Mailman use the linuxfests.org name.)
+
+### DNSSEC
+
+All six zones are signed by Route 53, with one KMS key shared between them
+and a key-signing key per zone. A DNSSEC chain needs a DS record at the
+registrar too:
+
+* socallinuxexpo.com, socallinuxexpo.net, and the three
+  southerncalifornialinuxexpo domains have their DS records in place and
+  validate.
+* socallinuxexpo.org does **not** have a DS record yet, so resolvers treat it
+  as unsigned. TODO: get access to the Domain.com account and add it. The
+  values to enter are in Route 53 (hosted zone → DNSSEC signing → "View
+  information to create DS record"); `dnssec.tf` in scale-tf has a CLI
+  one-liner for them too.
+
+DNSSEC problems alert the scale-infra list via CloudWatch alarms (one pair
+per zone), also defined in scale-tf.
+
+Rotating a key-signing key, or moving a domain to a different registrar or
+DNS provider, involves the DS record and can take the domain offline for
+validating resolvers if done in the wrong order. Read the comments in
+scale-tf's `dnssec.tf` first.
+
+### SSHFP
+
+Our hosts' SSH host keys are published as SSHFP records, so with DNSSEC,
+`ssh -o VerifyHostKeyDNS=yes` can verify a host without trusting it on first
+use:
+
+| Name | Host |
+|------|------|
+| `scale-web-origin` | `scale-web-centos10` |
+| `www-staging` | `scale-web-centos10-staging` |
+| `lists` | `scale-lists-centos9` |
+| `reg` (and `register`, a CNAME to it) | `scale-reg-centos10` |
+
+Only the RSA host keys are published. The hosts also get an
+`mldsa44-ed25519` key from chef once their OpenSSH supports it, but there's no
+SSHFP algorithm number for that key type yet, so it can't be published.
+
+The `lists` SSHFP record is only under the SCALE domains
+(`lists.socallinuxexpo.org` etc.), not `lists.linuxfests.org`, and the
+linuxfests.org zone isn't DNSSEC-signed, so SSHFP there wouldn't validate
+anyway. To verify the lists host via DNS, ssh to `lists.socallinuxexpo.org`.
+
+When a host is rebuilt or its host keys change, its SSHFP record must be
+updated, or `VerifyHostKeyDNS` will warn about a mismatch. See [Updating SSHFP
+records](SOPs.md#updating-sshfp-records).
 
 ## Web
 
