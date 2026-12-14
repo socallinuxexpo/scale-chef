@@ -69,3 +69,9 @@ $databases['default']['default'] = [
  * @endcode
  */
 $settings['hash_salt'] = '<%= node['pd_lsecrets']['drupal_hash_salt'] %>';
+
+/**
+ * Let Fastly (and browsers) cache anonymous pages. Logged-in users still
+ * get "private" responses because Drupal varies on the session.
+ */
+$config['system.performance']['cache']['page']['max_age'] = 900;
