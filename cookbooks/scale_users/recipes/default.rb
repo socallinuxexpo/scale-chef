@@ -35,6 +35,14 @@ admins.each do |user, uid|
   end
 end
 
+user 'drupaldeploy' do
+  uid 1016
+  group 'users'
+  home '/home/drupaldeploy'
+  manage_home true
+  shell '/bin/bash'
+end
+
 group 'sudo' do
   members admins.keys
   system true
@@ -43,6 +51,9 @@ end
 
 node.default['fb_sudo']['users']['%sudo']['admins can run anything'] =
   'ALL=NOPASSWD: ALL'
+
+node.default['fb_sudo']['users']['%sudo']['admins can become drupaldeploy'] =
+  'ALL=(drupaldeploy) NOPASSWD: ALL'
 
 node.default['fb_sudo']['users']['root']['avoid errors when root sudos'] =
   'ALL=NOPASSWD: ALL'

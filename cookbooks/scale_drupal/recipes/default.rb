@@ -40,10 +40,20 @@ cookbook_file '/usr/local/bin/deploy_legacy_sites' do
   mode '0755'
 end
 
+# Create the site directory before running deploy_site
+directory '/home/drupal/scale-drupal' do
+  owner 'drupaldeploy'
+  group 'root'
+  mode '0755'
+end
+
 # We don't want to deploy the site on every single run,
 # but if we don't *have* the site yet, deploy it
 execute '/usr/local/bin/deploy_site' do
-  creates '/home/drupal/scale-drupal'
+  user 'drupaldeploy'
+  group 'users'
+  login true
+  creates '/home/drupal/scale-drupal/.git'
 end
 
 execute '/usr/local/bin/deploy_legacy_sites' do
@@ -55,13 +65,19 @@ end
   /home/drupal/scale-drupal/#{base_dir}
   /home/drupal/scale-drupal/#{base_dir}/sites
   /home/drupal/scale-drupal/#{base_dir}/sites/default
-  /home/webroot/
 }.each do |tmpdir|
   directory tmpdir do
-    owner 'root'
+    owner 'drupaldeploy'
     group 'root'
     mode '0755'
   end
+end
+
+# Legacy sites stay root-owned
+directory '/home/webroot/' do
+  owner 'root'
+  group 'root'
+  mode '0755'
 end
 
 # Ensure existance of tmp directories required by drupal
