@@ -10,9 +10,12 @@ module Scale
       'SSLCipherSuite' => Scale::Helpers::TLS12_CIPHERS,
       # TLS 1.3
       'SSLCipherSuite TLSv1.3' => Scale::Helpers::TLS13_CIPHERS,
-      # By recommendation of Mozilla, so that clients without AES
-      # hardware support can choose CHACHA20.
-      'SSLHonorCipherOrder' => 'off',
+      # Enforce our order. TLS 1.2 ignores the tiers in Groups below without
+      # this, and lets the client pick X25519 over P-384.
+      'SSLHonorCipherOrder' => 'on',
+      # ... but clients without AES hardware support (those that list
+      # CHACHA20 first) still get CHACHA20.
+      'SSLOpenSSLConfCmd Options' => 'PrioritizeChaCha',
       'SSLCompression' => 'off',
       # PQ hybrid first; non-PQ TLS 1.3 clients are asked to switch to P-384;
       # X25519/P-256 only for clients that don't support P-384.
