@@ -6,5 +6,6 @@ description 'Installs/Configures scale_apache'
 source_url 'https://github.com/socallinuxexpo/scale-chef'
 version '0.1.0'
 
+depends 'fb_users'
 depends 'scale_apache'
 depends 'scale_misc'

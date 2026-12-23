@@ -1,3 +1,13 @@
+FB::Users.initialize_group(node, 'uwsgi')
+node.default['fb_users']['users']['uwsgi'] = {
+  'gid' => 'uwsgi',
+  'home' => '/run/uwsgi',
+  # not ours to manage
+  'manage_home' => false,
+  'shell' => '/usr/sbin/nologin',
+  'action' => :add,
+}
+
 node.default['fb_postfix']['main.cf']['transport_maps'] =
   'hash:/var/lib/mailman3/data/postfix_lmtp'
 node.default['fb_postfix']['main.cf']['local_recipient_maps'] <<
