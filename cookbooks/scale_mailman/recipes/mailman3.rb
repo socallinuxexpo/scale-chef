@@ -8,6 +8,21 @@ node.default['fb_users']['users']['uwsgi'] = {
   'action' => :add,
 }
 
+node.default['fb_users']['users']['mailman'] = {
+  'gid' => 'mailman',
+  'home' => '/var/lib/mailman3',
+  # owned by the package
+  'manage_home' => false,
+  # The package uses nologin, but we need to be able to `su - mailman` to run
+  # mailman-web, see the README
+  'shell' => '/bin/bash',
+  'action' => :add,
+}
+node.default['fb_users']['groups']['mailman'] = {
+  'members' => ['uwsgi'],
+  'action' => :add,
+}
+
 node.default['fb_postfix']['main.cf']['transport_maps'] =
   'hash:/var/lib/mailman3/data/postfix_lmtp'
 node.default['fb_postfix']['main.cf']['local_recipient_maps'] <<
