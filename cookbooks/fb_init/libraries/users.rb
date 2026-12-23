@@ -32,6 +32,7 @@ module FB
       'chrony' => { 'uid' => 120, 'system' => true },
       'dd-agent' => { 'uid' => 121, 'system' => true },
       'dhcpcd' => { 'uid' => 122, 'system' => true },
+      'nginx' => { 'uid' => 123, 'system' => true },
       'systemd-network' => { 'uid' => 192, 'system' => true },
       'uwsgi' => { 'uid' => 990, 'system' => true },
       # created by cloud-init
@@ -94,6 +95,7 @@ module FB
       'chrony' => { 'gid' => 120, 'system' => true },
       'dd-agent' => { 'gid' => 121, 'system' => true },
       'dhcpcd' => { 'gid' => 122, 'system' => true },
+      'nginx' => { 'gid' => 123, 'system' => true },
       'systemd-network' => { 'gid' => 192, 'system' => true },
       'uwsgi' => { 'gid' => 987, 'system' => true },
       # created by cloud-init

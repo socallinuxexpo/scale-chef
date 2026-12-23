@@ -19,6 +19,24 @@
 # limitations under the License.
 #
 
+if node['fb_users']
+  # The user the package makes. On Fedora-likes that's not the one we run as,
+  # see FB::Nginx.user
+  nginx_user, nginx_home, nginx_shell = value_for_platform_family(
+    ['rhel', 'fedora'] => ['nginx', '/var/lib/nginx', '/sbin/nologin'],
+    'debian' => ['www-data', '/var/www', '/usr/sbin/nologin'],
+  )
+  FB::Users.initialize_group(node, nginx_user)
+  node.default['fb_users']['users'][nginx_user] = {
+    'gid' => nginx_user,
+    'home' => nginx_home,
+    # owned by the package
+    'manage_home' => false,
+    'shell' => nginx_shell,
+    'action' => :add,
+  }
+end
+
 package 'nginx' do
   only_if { node['fb_nginx']['manage_packages'] }
   action :upgrade

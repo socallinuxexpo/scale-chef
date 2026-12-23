@@ -147,6 +147,10 @@ fb_init_renumber_user 'dhcpcd' do
   services %w{dhcpcd}
 end
 
+fb_init_renumber_user 'nginx' do
+  services %w{nginx}
+end
+
 node.default['fb_sudo']['users']['%sudo']['admins can run anything'] =
   'ALL=NOPASSWD: ALL'
 
