@@ -151,6 +151,8 @@ fb_init_renumber_user 'nginx' do
   services %w{nginx}
 end
 
+fb_init_renumber_user 'systemd-coredump'
+
 node.default['fb_sudo']['users']['%sudo']['admins can run anything'] =
   'ALL=NOPASSWD: ALL'
 
