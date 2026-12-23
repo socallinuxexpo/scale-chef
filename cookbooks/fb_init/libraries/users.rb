@@ -30,6 +30,7 @@ module FB
       'postfix' => { 'uid' => 89, 'system' => true },
       'chrony' => { 'uid' => 120, 'system' => true },
       'dd-agent' => { 'uid' => 121, 'system' => true },
+      'dhcpcd' => { 'uid' => 122, 'system' => true },
       'systemd-network' => { 'uid' => 192, 'system' => true },
       # created by cloud-init
       'ec2-user' => { 'uid' => 1000 },
@@ -89,6 +90,7 @@ module FB
       'users' => { 'gid' => 100, 'system' => true },
       'chrony' => { 'gid' => 120, 'system' => true },
       'dd-agent' => { 'gid' => 121, 'system' => true },
+      'dhcpcd' => { 'gid' => 122, 'system' => true },
       'systemd-network' => { 'gid' => 192, 'system' => true },
       # created by cloud-init
       'ec2-user' => { 'gid' => 1000 },

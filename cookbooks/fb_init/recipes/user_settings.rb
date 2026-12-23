@@ -80,6 +80,19 @@ unless node.vagrant?
   groups['adm'] = ['ec2-user']
 end
 
+# comes with the EL10 images
+unless node.centos_max_version?(9)
+  node.default['fb_users']['users']['dhcpcd'] = {
+    'gid' => 'dhcpcd',
+    'home' => '/var/lib/dhcpcd',
+    # owned by the package
+    'manage_home' => false,
+    'shell' => '/usr/sbin/nologin',
+    'action' => :add,
+  }
+  groups['dhcpcd'] = []
+end
+
 %w{
   root
   bin
@@ -128,6 +141,10 @@ end
 
 fb_init_renumber_user 'dd-agent' do
   services %w{datadog-agent datadog-agent-trace datadog-agent-process}
+end
+
+fb_init_renumber_user 'dhcpcd' do
+  services %w{dhcpcd}
 end
 
 node.default['fb_sudo']['users']['%sudo']['admins can run anything'] =
