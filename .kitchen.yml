@@ -57,6 +57,10 @@ platforms:
 provisioner:
   name: dokken
   data_bags_path: data_bags
+  client_rb:
+    # fb_users needs node['etc']
+    ohai.optional_plugins:
+      - ":Passwd"
   chef_log_level: <%= ENV['CHEF_LOG_LEVEL'] || 'auto' %>
 
 transport:

@@ -30,6 +30,7 @@ end
 include_recipe '::postfix_settings'
 include_recipe '::crypto_policies'
 include_recipe '::ssh_settings'
+include_recipe '::user_settings'
 
 pkgs = %w{
   postfix-perl-scripts
@@ -37,6 +38,7 @@ pkgs = %w{
   cyrus-sasl-md5
   openssl
   ca-certificates
+  tcpdump
 }
 
 if node.el_max_version?(8)

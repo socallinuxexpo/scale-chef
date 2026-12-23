@@ -19,6 +19,24 @@
 # limitations under the License.
 #
 
+sshd_group, sshd_home = value_for_platform_family(
+  ['rhel', 'fedora'] => ['sshd', '/usr/share/empty.sshd'],
+  # there is no sshd group here, and nogroup always exists
+  'debian' => ['nogroup', '/run/sshd'],
+)
+
+if node['fb_users'] && sshd_group
+  FB::Users.initialize_group(node, 'sshd') if sshd_group == 'sshd'
+  node.default['fb_users']['users']['sshd'] = {
+    'gid' => sshd_group,
+    'home' => sshd_home,
+    # owned by the package
+    'manage_home' => false,
+    'shell' => '/usr/sbin/nologin',
+    'action' => :add,
+  }
+end
+
 client_pkg = value_for_platform_family(
   ['rhel', 'fedora'] => 'openssh-clients',
   ['debian'] => 'openssh-client',

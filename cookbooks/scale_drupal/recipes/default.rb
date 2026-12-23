@@ -7,6 +7,13 @@
 # All rights reserved - Do Not Redistribute
 #
 
+# service account that owns and deploys the site
+node.default['fb_users']['users']['drupaldeploy'] = {
+  'action' => :add,
+}
+node.default['fb_sudo']['users']['%sudo']['admins can become drupaldeploy'] =
+  'ALL=(drupaldeploy) NOPASSWD: ALL'
+
 base_dir = 'web'
 settings_source = 'settings-drupal10.php.erb'
 settings_dst_file = 'settings.chef.php'

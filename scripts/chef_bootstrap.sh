@@ -27,7 +27,9 @@ cookbook_path [
 role_path '/var/chef/repo/roles'
 data_bag_path '/var/chef/repo/data_bags'
 ohai.optional_plugins ||= []
-ohai.optional_plugins += [:shard]
+ohai.optional_plugins += [:shard, :Passwd]
+ohai.critical_plugins ||= []
+ohai.critical_plugins += [:Passwd]
 follow_client_key_symlink true
 client_fork false
 no_lazy_load false

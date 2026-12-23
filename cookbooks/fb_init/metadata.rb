@@ -27,11 +27,11 @@ version '0.0.1'
   fb_sysctl
   fb_syslog
   fb_systemd
+  fb_users
   pd_lsecrets
   scale_chef_client
   scale_datadog
   scale_selinux
-  scale_users
   scale_yum
 }.each do |cb|
   depends cb
