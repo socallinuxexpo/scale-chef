@@ -106,3 +106,9 @@ include_recipe 'scale_apache::certs'
     'rule' => val,
   }
 end
+
+# fb_apache sets up the apache user and group, so it must come before we add
+# members to the group
+include_recipe 'fb_apache'
+node.default['fb_users']['groups']['apache']['members'] +=
+  %w{drupalphil karen}

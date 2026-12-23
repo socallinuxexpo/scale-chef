@@ -36,6 +36,18 @@ else
   fail 'fb_systemd is not supported on this platform.'
 end
 
+if node['fb_users']
+  FB::Users.initialize_group(node, 'systemd-network')
+  node.default['fb_users']['users']['systemd-network'] = {
+    'gid' => 'systemd-network',
+    # Ubuntu used a different homedir through 22.04
+    'home' => node.ubuntu_max_version?(22) ? '/run/systemd' : '/',
+    'manage_home' => false,
+    'shell' => '/usr/sbin/nologin',
+    'action' => :add,
+  }
+end
+
 include_recipe 'fb_systemd::default_packages'
 
 template '/etc/systemd/system.conf' do
