@@ -120,6 +120,12 @@ groups.each do |group, members|
   }
 end
 
+# These had different IDs on different hosts. Each can go away once all hosts
+# have been converted.
+fb_init_renumber_user 'chrony' do
+  services %w{chronyd}
+end
+
 node.default['fb_sudo']['users']['%sudo']['admins can run anything'] =
   'ALL=NOPASSWD: ALL'
 

@@ -3,6 +3,10 @@
 #
 # These are in use on existing hosts: never change or re-use one, even after
 # someone leaves. Keep these sorted by ID.
+#
+# System accounts which the OS packages have a fixed ID for use that. For those
+# which don't, use 120-132: they aren't assigned to anything in the uidgid file
+# in the 'setup' package, and useradd only hands out 201 and up on its own.
 module FB
   class Users
     UID_MAP = {
@@ -24,6 +28,7 @@ module FB
       'sshd' => { 'uid' => 74, 'system' => true },
       'dbus' => { 'uid' => 81, 'system' => true },
       'postfix' => { 'uid' => 89, 'system' => true },
+      'chrony' => { 'uid' => 120, 'system' => true },
       'systemd-network' => { 'uid' => 192, 'system' => true },
       # created by cloud-init
       'ec2-user' => { 'uid' => 1000 },
@@ -81,6 +86,7 @@ module FB
       'postfix' => { 'gid' => 89, 'system' => true },
       'postdrop' => { 'gid' => 90, 'system' => true },
       'users' => { 'gid' => 100, 'system' => true },
+      'chrony' => { 'gid' => 120, 'system' => true },
       'systemd-network' => { 'gid' => 192, 'system' => true },
       # created by cloud-init
       'ec2-user' => { 'gid' => 1000 },
