@@ -33,6 +33,7 @@ module FB
       'dd-agent' => { 'uid' => 121, 'system' => true },
       'dhcpcd' => { 'uid' => 122, 'system' => true },
       'nginx' => { 'uid' => 123, 'system' => true },
+      'systemd-coredump' => { 'uid' => 125, 'system' => true },
       'systemd-network' => { 'uid' => 192, 'system' => true },
       'uwsgi' => { 'uid' => 990, 'system' => true },
       # created by cloud-init
@@ -96,6 +97,7 @@ module FB
       'dd-agent' => { 'gid' => 121, 'system' => true },
       'dhcpcd' => { 'gid' => 122, 'system' => true },
       'nginx' => { 'gid' => 123, 'system' => true },
+      'systemd-coredump' => { 'gid' => 125, 'system' => true },
       'systemd-network' => { 'gid' => 192, 'system' => true },
       'uwsgi' => { 'gid' => 987, 'system' => true },
       # created by cloud-init
