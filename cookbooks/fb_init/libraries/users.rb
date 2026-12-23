@@ -36,6 +36,7 @@ module FB
       'systemd-coredump' => { 'uid' => 125, 'system' => true },
       'systemd-network' => { 'uid' => 192, 'system' => true },
       'uwsgi' => { 'uid' => 990, 'system' => true },
+      'systemd-oom' => { 'uid' => 999, 'system' => true },
       # created by cloud-init
       'ec2-user' => { 'uid' => 1000 },
       # people, and drupaldeploy
@@ -100,6 +101,7 @@ module FB
       'systemd-coredump' => { 'gid' => 125, 'system' => true },
       'systemd-network' => { 'gid' => 192, 'system' => true },
       'uwsgi' => { 'gid' => 987, 'system' => true },
+      'systemd-oom' => { 'gid' => 999, 'system' => true },
       # created by cloud-init
       'ec2-user' => { 'gid' => 1000 },
       'sudo' => { 'gid' => 1001, 'system' => true },

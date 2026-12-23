@@ -90,7 +90,16 @@ unless node.centos_max_version?(9)
     'shell' => '/usr/sbin/nologin',
     'action' => :add,
   }
+
   groups['dhcpcd'] = []
+  node.default['fb_users']['users']['systemd-oom'] = {
+    'gid' => 'systemd-oom',
+    'home' => '/',
+    'manage_home' => false,
+    'shell' => '/sbin/nologin',
+    'action' => :add,
+  }
+  groups['systemd-oom'] = []
 end
 
 %w{
