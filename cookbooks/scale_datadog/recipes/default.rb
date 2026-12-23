@@ -6,6 +6,16 @@
 
 return if kitchen?
 
+FB::Users.initialize_group(node, 'dd-agent')
+node.default['fb_users']['users']['dd-agent'] = {
+  'gid' => 'dd-agent',
+  'home' => '/opt/datadog-agent',
+  # owned by the package
+  'manage_home' => false,
+  'shell' => '/usr/sbin/nologin',
+  'action' => :add,
+}
+
 cookbook_file '/etc/pki/rpm-gpg/DATADOG_RPM_KEY.public' do
   source 'DATADOG_RPM_KEY.public'
   owner 'root'
