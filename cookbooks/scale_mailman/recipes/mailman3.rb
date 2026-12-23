@@ -31,6 +31,8 @@ pkgs = [
 ]
 
 package pkgs do
+  # The recommended packages include a good chunk of a desktop
+  options '--setopt=install_weak_deps=False'
   action :upgrade
   notifies :restart, 'service[apache]'
   notifies :restart, 'service[mailman3]'
