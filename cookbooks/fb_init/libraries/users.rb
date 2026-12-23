@@ -29,6 +29,7 @@ module FB
       'dbus' => { 'uid' => 81, 'system' => true },
       'postfix' => { 'uid' => 89, 'system' => true },
       'chrony' => { 'uid' => 120, 'system' => true },
+      'dd-agent' => { 'uid' => 121, 'system' => true },
       'systemd-network' => { 'uid' => 192, 'system' => true },
       # created by cloud-init
       'ec2-user' => { 'uid' => 1000 },
@@ -87,6 +88,7 @@ module FB
       'postdrop' => { 'gid' => 90, 'system' => true },
       'users' => { 'gid' => 100, 'system' => true },
       'chrony' => { 'gid' => 120, 'system' => true },
+      'dd-agent' => { 'gid' => 121, 'system' => true },
       'systemd-network' => { 'gid' => 192, 'system' => true },
       # created by cloud-init
       'ec2-user' => { 'gid' => 1000 },

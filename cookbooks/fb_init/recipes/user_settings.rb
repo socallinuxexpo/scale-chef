@@ -126,6 +126,10 @@ fb_init_renumber_user 'chrony' do
   services %w{chronyd}
 end
 
+fb_init_renumber_user 'dd-agent' do
+  services %w{datadog-agent datadog-agent-trace datadog-agent-process}
+end
+
 node.default['fb_sudo']['users']['%sudo']['admins can run anything'] =
   'ALL=NOPASSWD: ALL'
 
