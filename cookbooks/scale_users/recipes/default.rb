@@ -25,6 +25,10 @@ admins = {
   'kcb' => '1015',
 }
 
+non_admins = {
+  'drupaldeploy' => '1016',
+}
+
 admins.each do |user, uid|
   user user do
     uid uid
@@ -35,12 +39,14 @@ admins.each do |user, uid|
   end
 end
 
-user 'drupaldeploy' do
-  uid 1016
-  group 'users'
-  home '/home/drupaldeploy'
-  manage_home true
-  shell '/bin/bash'
+non_admins.each do |user, uid|
+  user user do
+    uid uid
+    group 'users'
+    home "/home/#{user}"
+    manage_home true
+    shell '/bin/bash'
+  end
 end
 
 group 'sudo' do
