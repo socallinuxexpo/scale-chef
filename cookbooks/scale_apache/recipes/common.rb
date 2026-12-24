@@ -107,6 +107,17 @@ include_recipe 'scale_apache::certs'
   }
 end
 
+# The ssl.conf from mod_ssl uses a cert which isn't made until the first time
+# httpd starts, but fb_apache validates the config before then. So, make it now,
+# or the first run on a new host will fail.
+package 'mod_ssl' do
+  action :upgrade
+end
+
+execute '/usr/libexec/httpd-ssl-gencerts' do
+  creates '/etc/pki/tls/certs/localhost.crt'
+end
+
 # fb_apache sets up the apache user and group, so it must come before we add
 # members to the group
 include_recipe 'fb_apache'

@@ -76,6 +76,19 @@ untest with:
 ./scripts/tt untest -ys <hsot>
 ```
 
+### Test Kitchen
+
+Every PR does a first run of each tier (`lists`, `reg`, and `web`) in a
+container. To do the same locally, run any of these:
+
+```bash
+kitchen list
+kitchen test web
+```
+
+There are no secrets in there, so anything which needs them, like the databases
+or restoring from backups, isn't tested.
+
 Production secrets
 ------------------
 

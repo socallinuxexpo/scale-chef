@@ -38,6 +38,37 @@ node.default['fb_apache']['modules'] << 'fcgid'
 node.default['fb_apache']['modules'] << 'proxy'
 node.default['fb_apache']['modules'] << 'proxy_fcgi'
 
+node.default['fb_dnf']['config']['main']['exclude'] = 'php8.4*'
+php_pkgs = %w{
+  php
+  php-gd
+  php-pdo
+  php-xml
+  php-mbstring
+  php-mysqlnd
+  php-fpm
+  php-json
+  php-soap
+  composer
+}
+
+# php-fpm pulls in nginx-filesystem, which makes this user, even though we
+# don't use nginx
+FB::Users.initialize_group(node, 'nginx')
+node.default['fb_users']['users']['nginx'] = {
+  'gid' => 'nginx',
+  'home' => '/var/lib/nginx',
+  # owned by the package
+  'manage_home' => false,
+  'shell' => '/sbin/nologin',
+  'action' => :add,
+}
+
+package php_pkgs do
+  action :upgrade
+  notifies :restart, 'service[php-fpm]'
+end
+
 cookbook_file '/etc/php.ini' do
   owner 'root'
   group 'root'
@@ -292,37 +323,6 @@ node.default['fb_apache']['sites']['_default_:443']['_rewrites'] = rewrites
   },
 }.merge(Scale::Apache::APACHE_TLS_OPTS).each do |key, val|
   node.default['fb_apache']['sites']['_default_:443'][key] = val
-end
-
-node.default['fb_dnf']['config']['main']['exclude'] = 'php8.4*'
-php_pkgs = %w{
-  php
-  php-gd
-  php-pdo
-  php-xml
-  php-mbstring
-  php-mysqlnd
-  php-fpm
-  php-json
-  php-soap
-  composer
-}
-
-# php-fpm pulls in nginx-filesystem, which makes this user, even though we
-# don't use nginx
-FB::Users.initialize_group(node, 'nginx')
-node.default['fb_users']['users']['nginx'] = {
-  'gid' => 'nginx',
-  'home' => '/var/lib/nginx',
-  # owned by the package
-  'manage_home' => false,
-  'shell' => '/sbin/nologin',
-  'action' => :add,
-}
-
-package php_pkgs do
-  action :upgrade
-  notifies :restart, 'service[php-fpm]'
 end
 
 service 'php-fpm' do

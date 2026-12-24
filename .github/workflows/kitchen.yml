@@ -11,9 +11,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - centos-stream-9
-          - centos-stream-10
+        # The tiers only run on the OS they use in production, this needs to
+        # match what's in .kitchen.yml
+        include:
+          - suite: default
+            os: centos-stream-9
+          - suite: default
+            os: centos-stream-10
+          - suite: lists
+            os: centos-stream-9
+          - suite: reg
+            os: centos-stream-10
+          - suite: web
+            os: centos-stream-10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -33,6 +43,7 @@ jobs:
       - name: Run test kitchen
         uses: actionshub/test-kitchen@main
         with:
+          suite: ${{ matrix.suite }}
           os: ${{ matrix.os }}
         env:
           CHEF_LICENSE: accept-no-persist

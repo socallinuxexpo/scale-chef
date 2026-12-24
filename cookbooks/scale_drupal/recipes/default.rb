@@ -64,6 +64,8 @@ execute '/usr/local/bin/deploy_site' do
 end
 
 execute '/usr/local/bin/deploy_legacy_sites' do
+  # this is several GB
+  not_if { kitchen? }
   creates '/home/webroot/'
 end
 
@@ -126,6 +128,8 @@ template '/usr/local/bin/restore-drupal-static.py' do
 end
 
 execute '/usr/local/bin/restore-drupal-static.py' do
+  # needs S3 credentials
+  not_if { kitchen? }
   creates '/home/drupal/scale-drupal/httpdocs/sites/default/files'
 end
 
