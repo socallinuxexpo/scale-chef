@@ -35,6 +35,9 @@ if node['fb_users'] && sshd_group
     'shell' => '/usr/sbin/nologin',
     'action' => :add,
   }
+
+  # for ssh-keysign, removed in EL10
+  FB::Users.initialize_group(node, 'ssh_keys') if node.el_max_version?(9)
 end
 
 client_pkg = value_for_platform_family(

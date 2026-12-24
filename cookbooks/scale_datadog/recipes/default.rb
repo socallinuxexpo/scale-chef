@@ -15,6 +15,10 @@ node.default['fb_users']['users']['dd-agent'] = {
   'shell' => '/usr/sbin/nologin',
   'action' => :add,
 }
+# so it can collect logs from the journal
+FB::Users.initialize_group(node, 'systemd-journal')
+node.default['fb_users']['groups']['systemd-journal']['members'] +=
+  ['dd-agent']
 
 cookbook_file '/etc/pki/rpm-gpg/DATADOG_RPM_KEY.public' do
   source 'DATADOG_RPM_KEY.public'

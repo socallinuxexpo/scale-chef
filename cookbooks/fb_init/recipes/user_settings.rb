@@ -68,6 +68,7 @@ end
 groups = {
   'sudo' => admins,
   'users' => [],
+  'systemd-journal' => [],
 }
 
 # cloud-init makes this user, but on vagrant 1000 is the vagrant user
@@ -78,9 +79,10 @@ unless node.vagrant?
   }
   groups['ec2-user'] = []
   groups['adm'] = ['ec2-user']
+  groups['systemd-journal'] = ['ec2-user']
 end
 
-# comes with the EL10 images
+# These come with the EL10 images
 unless node.centos_max_version?(9)
   node.default['fb_users']['users']['dhcpcd'] = {
     'gid' => 'dhcpcd',
@@ -91,6 +93,7 @@ unless node.centos_max_version?(9)
     'action' => :add,
   }
   groups['dhcpcd'] = []
+  groups['clock'] = []
 end
 
 %w{
@@ -119,8 +122,12 @@ end
   lock
   tss
   audio
+  input
+  render
+  sgx
   tcpdump
   dbus
+  screen
   nobody
 }.each do |group|
   groups[group] = []
@@ -133,8 +140,8 @@ groups.each do |group, members|
   }
 end
 
-# These had different IDs on different hosts. Each can go away once all hosts
-# have been converted.
+# The IDs of these vary by host, since packages or the image may make them
+# before we do. This has to stay, so that new hosts get the right IDs too.
 fb_init_renumber_user 'chrony' do
   services %w{chronyd}
 end

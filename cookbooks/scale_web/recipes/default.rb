@@ -308,6 +308,18 @@ php_pkgs = %w{
   composer
 }
 
+# php-fpm pulls in nginx-filesystem, which makes this user, even though we
+# don't use nginx
+FB::Users.initialize_group(node, 'nginx')
+node.default['fb_users']['users']['nginx'] = {
+  'gid' => 'nginx',
+  'home' => '/var/lib/nginx',
+  # owned by the package
+  'manage_home' => false,
+  'shell' => '/sbin/nologin',
+  'action' => :add,
+}
+
 package php_pkgs do
   action :upgrade
   notifies :restart, 'service[php-fpm]'

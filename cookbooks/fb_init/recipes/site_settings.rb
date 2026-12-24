@@ -65,12 +65,6 @@ node.default['scale_datadog']['monitors']['journald']['logs'] = [
   },
 ]
 
-group 'systemd-journal' do
-  not_if { node.dig('etc', 'passwd', 'dd-agent').nil? }
-  append true
-  members ['dd-agent']
-end
-
 queues.each do |q|
   # the docs say they use /usr/bin/find, but they seem to use /bin/find
   # so just allow for both...
