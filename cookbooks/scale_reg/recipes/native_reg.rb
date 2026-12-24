@@ -2,18 +2,14 @@ name = 'register.socallinuxexpo.org'
 
 node.default['scale_apache']['ssl_hostname'] = name
 
-%w{crt key}.each do |type|
-  link "/etc/httpd/apache.#{type}" do
-    to FB::LetsEncrypt.send(type.to_sym, node, name)
-  end
-end
-
 include_recipe 'scale_misc::rds_cert'
 
 pkgs = %w{
+  git
   python3-mod_wsgi
   python3-mysqlclient
   python3-pip
+  rsync
 }
 
 package pkgs do

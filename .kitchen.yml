@@ -57,6 +57,7 @@ platforms:
 provisioner:
   name: dokken
   data_bags_path: data_bags
+  roles_path: roles
   client_rb:
     # fb_users needs node['etc']
     ohai.optional_plugins:
@@ -71,3 +72,29 @@ suites:
     run_list:
       - recipe[ci_fixes]
       - recipe[fb_init]
+  # One per tier, on the OS that tier runs in production. These use the same run
+  # list that chef_bootstrap.sh sets up.
+  - name: lists
+    run_list:
+      - recipe[ci_fixes]
+      - recipe[fb_init]
+      - role[lists]
+    includes:
+      - centos-stream-9
+  - name: reg
+    run_list:
+      - recipe[ci_fixes]
+      - recipe[fb_init]
+      - role[reg]
+    includes:
+      - centos-stream-10
+  - name: web
+    driver:
+      # scale_web and scale_drupal decide what to set up based on this
+      hostname: scale-web-centos10-staging
+    run_list:
+      - recipe[ci_fixes]
+      - recipe[fb_init]
+      - role[web]
+    includes:
+      - centos-stream-10
