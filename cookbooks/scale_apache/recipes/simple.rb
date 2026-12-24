@@ -51,7 +51,6 @@ node.default['fb_apache']['sites']['_default_:443'] = vhost_config
   'CustomLog' => '/var/log/httpd/ssl_access.log combined',
   'SSLCertificateKeyFile' => '/etc/httpd/apache.key',
   'SSLCertificateFile' => '/etc/httpd/apache.crt',
-  'SSLCertificateChainFile' => '/etc/httpd/intermediate.pem',
   'FilesMatch "\.(cgi|shtml|phtml|php)$"' => {
     'SSLOptions' => '+StdEnvVars',
   },
