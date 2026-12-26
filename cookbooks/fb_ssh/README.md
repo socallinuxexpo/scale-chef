@@ -193,6 +193,24 @@ not in a central location. This is because usernames are often in the format of
 `C:\ProgramData\ssh\authorized_keys\domain\\user`, which is an illegal filename
 you can never make.
 
+#### Key Options
+
+To pass in key options in authorized keys, the options should be included in
+the key data. This is by design, so an entry in the `fb_ssh_authorized_keys`
+databag is tied to its limitations and cannot be installed incorrectly. An
+example:
+
+```json
+{
+  "id": "user1",
+  "keys": {
+    "automation_bar_key": "command=\"/usr/local/bin/something\",no-port-forwarding,no-X11-forwarding,no-agent-forwarding,no-pty ssh-rsa ....",
+  },
+}
+```
+
+This design also means these keys work with and without `require_key_map`.
+
 ### Client config (ssh_config)
 
 The client config works the same as the server config, except the special-case

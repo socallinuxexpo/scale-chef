@@ -34,8 +34,8 @@ action_class do
     auth_map = {}
     if type == 'keys'
       data_bag('fb_ssh_authorized_keys').each do |user|
-        keys = data_bag_item('fb_ssh_authorized_keys', user)['keys']
-        auth_map[user] = keys if keys
+        keys = data_bag_item('fb_ssh_authorized_keys', user).fetch('keys', {})
+        auth_map[user] = keys
       end
       auth_map.merge!(node['fb_ssh']['authorized_keys'])
     else
@@ -43,15 +43,23 @@ action_class do
     end
 
     auth_map.each do |user, keys|
-      next if allowed_users && !allowed_users.include?(user)
+      if allowed_users && !allowed_users.include?(user)
+        # we can't 'next', we need to write a blank file in case
+        # they previously had keys in it.
+        Chef::Log.debug(
+          "fb_ssh: Dropping keys for #{user}, they are not in the " +
+          'allowed_users list.',
+        )
+        auth_map[user] = []
+      end
 
       key_map = node['fb_ssh']['authorized_keys_key_map'][user]
       if node['fb_ssh']['require_key_map'] && !key_map
         Chef::Log.debug(
-          "Skipping all keys for #{user}, they have no keymap, but " +
+          "fb_ssh: Skipping all keys for #{user}, they have no keymap, but " +
           'require_key_map is set',
         )
-        next
+        auth_map[user] = []
       end
 
       keys.select! { |k| key_map.include?(k) } if key_map
